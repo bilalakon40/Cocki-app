@@ -3,20 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cookie Converter Pro 3.0</title>
+    <title>Cookie Converter Pro 4.0</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e1e1e">
     <style>
-        :root { --primary: #4CAF50; --bg: #121212; --surface: #1e1e1e; --text: #ffffff; --border: #333; --accent: #2196F3; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        :root {
+            --primary: #4CAF50; --bg: #121212; --surface: #1e1e1e;
+            --text: #ffffff; --border: #333; --accent: #2196F3; --danger: #f44336;
+        }
+        body.light-mode {
+            --primary: #2e7d32; --bg: #f5f5f5; --surface: #ffffff;
+            --text: #121212; --border: #ddd; --accent: #1976d2; --danger: #d32f2f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; transition: background-color 0.3s, color 0.3s; }
         body { background-color: var(--bg); color: var(--text); padding: 15px; display: flex; flex-direction: column; min-height: 100vh; }
         
-        .header { text-align: center; margin-bottom: 20px; }
-        .header h1 { color: var(--primary); font-size: 24px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header h1 { color: var(--primary); font-size: 22px; }
+        .theme-toggle { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 18px; }
         
         .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
-        .tab { flex: 1; padding: 10px; background: var(--surface); text-align: center; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 14px; }
-        .tab.active { background: var(--primary); border-color: var(--primary); font-weight: bold; }
+        .tab { flex: 1; padding: 10px; background: var(--surface); text-align: center; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text); }
+        .tab.active { background: var(--primary); color: white; border-color: var(--primary); font-weight: bold; }
 
         textarea { width: 100%; height: 120px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background-color: var(--surface); color: var(--text); font-family: monospace; font-size: 13px; resize: vertical; margin-bottom: 10px; }
         
@@ -26,21 +34,21 @@
         .btn-secondary { background-color: var(--surface); color: var(--text); border: 1px solid var(--border); }
         .btn-accent { background-color: var(--accent); color: white; }
         
-        /* Table Styles */
-        .table-container { max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; display: none; }
+        .table-container { max-height: 250px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; display: none; background: var(--surface); }
         table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: right; }
-        th { background: var(--surface); padding: 8px; position: sticky; top: 0; border-bottom: 1px solid var(--border); }
-        td { padding: 8px; border-bottom: 1px solid var(--border); word-break: break-all; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        tr:nth-child(even) { background-color: #1a1a1a; }
+        th { background: var(--bg); padding: 8px; position: sticky; top: 0; border-bottom: 1px solid var(--border); color: var(--text); }
+        td { padding: 8px; border-bottom: 1px solid var(--border); word-break: break-all; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+        .delete-btn { background: var(--danger); color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
 
-        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 100; left: 50%; bottom: 30px; transform: translateX(-50%); opacity: 0; transition: 0.3s; }
+        #toast { visibility: hidden; min-width: 250px; background-color: var(--surface); color: var(--text); border: 1px solid var(--border); text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 100; left: 50%; bottom: 30px; transform: translateX(-50%); opacity: 0; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
         #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <h1>🍪 Cookie Pro 3.0</h1>
+        <h1>🍪 Cookie Pro 4.0</h1>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
     </div>
 
     <div class="tabs">
@@ -56,10 +64,9 @@
         <button class="btn-secondary" onclick="clearAll()">مسح</button>
     </div>
 
-    <!-- الجدول التفاعلي -->
     <div class="table-container" id="tableContainer">
         <table id="cookieTable">
-            <thead><tr><th>الاسم</th><th>القيمة</th><th>النطاق</th></tr></thead>
+            <thead><tr><th>الاسم</th><th>القيمة</th><th>حذف</th></tr></thead>
             <tbody id="tableBody"></tbody>
         </table>
     </div>
@@ -78,14 +85,19 @@
         let currentTab = 'raw';
         let parsedCookies = [];
 
-        // تحميل السجل السابق عند فتح التطبيق
+        // تحميل السجل والوضع المفضل
         window.onload = () => {
+            if(localStorage.getItem('theme') === 'light') { document.body.classList.add('light-mode'); document.getElementById('themeBtn').innerText = '☀️'; }
             const saved = localStorage.getItem('lastCookies');
-            if (saved) {
-                document.getElementById('inputText').value = saved;
-                convertCookies(true);
-            }
+            if (saved) { document.getElementById('inputText').value = saved; convertCookies(true); }
         };
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            document.getElementById('themeBtn').innerText = isLight ? '☀️' : '🌙';
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        }
 
         function switchTab(tab) {
             currentTab = tab;
@@ -103,13 +115,23 @@
             setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
         }
 
+        // الميزة الجديدة: التعرف التلقائي على النطاق
+        function guessDomain(text) {
+            const lower = text.toLowerCase();
+            if (lower.includes('tiktok')) return '.tiktok.com';
+            if (lower.includes('claude')) return '.claude.ai';
+            if (lower.includes('netflix')) return '.netflix.com';
+            if (lower.includes('instagram')) return '.instagram.com';
+            return '.detected.com';
+        }
+
         function convertCookies(isLoad = false) {
             const input = document.getElementById('inputText').value.trim();
             if (!input) return showToast("⚠️ الرجاء إدخال نص!");
 
             parsedCookies = [];
+            const defaultDomain = guessDomain(input);
 
-            // 1. JSON
             if (input.startsWith('[') || input.startsWith('{')) {
                 try {
                     let parsed = JSON.parse(input);
@@ -117,14 +139,12 @@
                     parsedCookies = parsed.filter(c => c.domain && c.name && c.value !== undefined);
                 } catch (e) {}
             } 
-            // 2. Header String
             else if (input.includes('=') && !input.includes('\t')) {
                 input.split(';').forEach(pair => {
                     const [name, ...val] = pair.split('=');
-                    if (name && val.length) parsedCookies.push({ domain: ".detected.com", name: name.trim(), value: val.join('=').trim(), path: "/" });
+                    if (name && val.length) parsedCookies.push({ domain: defaultDomain, name: name.trim(), value: val.join('=').trim(), path: "/" });
                 });
             } 
-            // 3. Netscape
             else {
                 input.split('\n').forEach(line => {
                     line = line.trim();
@@ -139,32 +159,44 @@
             }
 
             if (parsedCookies.length > 0) {
-                renderTable();
-                document.getElementById('outputText').value = JSON.stringify(parsedCookies, null, 2);
-                document.getElementById('outputActions').style.display = 'flex';
+                updateUI();
                 if (!isLoad) {
-                    localStorage.setItem('lastCookies', input); // حفظ السجل
+                    localStorage.setItem('lastCookies', input);
                     showToast(`✅ تم استخراج ${parsedCookies.length} كوكيز`);
                 }
             } else {
-                document.getElementById('outputText').value = "⚠️ لم يتم العثور على كوكيز صالحة.";
-                document.getElementById('outputActions').style.display = 'none';
-                document.getElementById('tableContainer').style.display = 'none';
+                clearAll();
                 if (!isLoad) showToast("❌ فشل التحويل");
             }
         }
 
-        function renderTable() {
+        // دالة جديدة لتحديث الواجهة والجدول
+        function updateUI() {
+            document.getElementById('outputText').value = JSON.stringify(parsedCookies, null, 2);
+            document.getElementById('outputActions').style.display = 'flex';
+            
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '';
-            parsedCookies.forEach(c => {
+            parsedCookies.forEach((c, index) => {
                 const tr = document.createElement('tr');
-                // اقصر القيم الطويلة لكي لا تكسر التصميم
-                const shortVal = c.value.length > 20 ? c.value.substring(0, 20) + '...' : c.value;
-                tr.innerHTML = `<td>${c.name}</td><td title="${c.value}">${shortVal}</td><td>${c.domain}</td>`;
+                const shortVal = c.value.length > 15 ? c.value.substring(0, 15) + '...' : c.value;
+                tr.innerHTML = `<td>${c.name}</td><td title="${c.value}">${shortVal}</td>
+                                <td><button class="delete-btn" onclick="deleteCookie(${index})">X</button></td>`;
                 tbody.appendChild(tr);
             });
             document.getElementById('tableContainer').style.display = 'block';
+        }
+
+        // الميزة الجديدة: حذف كوكي
+        function deleteCookie(index) {
+            parsedCookies.splice(index, 1);
+            if (parsedCookies.length > 0) {
+                updateUI();
+                showToast("🗑️ تم حذف الكوكي");
+            } else {
+                clearAll();
+                showToast("تم حذف الكل");
+            }
         }
 
         function copyOutput() {
@@ -192,6 +224,7 @@
             document.getElementById('outputActions').style.display = 'none';
             document.getElementById('tableContainer').style.display = 'none';
             localStorage.removeItem('lastCookies');
+            parsedCookies = [];
         }
     </script>
 </body>
